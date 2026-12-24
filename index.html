@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سند</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<style>
+:root{--bg:#fff;--text:#14274E;--card:#EEF6FD;--baby:#BFE0F8;--line:#cfe3f5;--btn:#14274E;--btntext:#fff;--muted:#4a5f85;--red:#D32F2F;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--text:#BFE0F8;--card:#0B1630;--baby:#14274E;--line:#1f3a6b;--btn:#BFE0F8;--btntext:#14274E;--muted:#8fb0d4;--red:#FF5A5F;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--text:#BFE0F8;--card:#0B1630;--baby:#14274E;--line:#1f3a6b;--btn:#BFE0F8;--btntext:#14274E;--muted:#8fb0d4;--red:#FF5A5F;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Cairo","Segoe UI",Tahoma,sans-serif;line-height:1.7}
+.wrap{max-width:960px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0 12px}
+.logo{font-size:1.9rem;font-weight:800}
+.logo small{font-size:.78rem;font-weight:400;color:var(--muted);margin-inline-start:8px}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.theme{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:6px 14px;white-space:nowrap}
+:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.hero{background:var(--baby);border-radius:16px;padding:18px;margin-bottom:14px}
+.hero h1{margin:0 0 2px;font-size:1.4rem;line-height:1.5}
+.hero p{margin:0;color:var(--muted)}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+nav button{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 2px;font-weight:700;font-size:.85rem}
+nav button[aria-selected="true"]{background:var(--btn);color:var(--btntext);border-color:var(--btn)}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font-size:1.1rem}
+.row{display:flex;gap:8px}.row>div{flex:1}
+input,select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+label{display:block;font-size:.86rem;margin:10px 0 4px;color:var(--muted)}
+.btn{background:var(--btn);color:var(--btntext);border:0;border-radius:10px;padding:10px 18px;font-weight:700}
+.btn.red{background:var(--red);color:#fff}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--text)}
+.btn.sm{padding:4px 12px;font-size:.85rem}
+.big{width:100%;padding:13px;font-size:1.02rem;margin-bottom:10px}
+.note{font-size:.8rem;color:var(--muted);margin:6px 0 0}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;margin:14px 0 8px;color:var(--muted);font-size:.88rem}
+.meta b{color:var(--text)}
+.tbox{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th{background:var(--btn);color:var(--btntext);text-align:right;padding:9px 12px;font-size:.88rem}
+td{padding:11px 12px;border-top:1px solid var(--line);vertical-align:top;font-size:.9rem}
+tr.out td{opacity:.8}
+td small{display:block;color:var(--muted)}
+.tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.in{background:var(--btn);color:var(--btntext)}
+.no{border:1px solid var(--red);color:var(--red)}
+.call{display:inline-block;border:1px solid var(--text);color:var(--text);border-radius:8px;padding:2px 10px;text-decoration:none;white-space:nowrap;font-size:.85rem}
+form.f{display:none;margin-bottom:12px}form.f.on{display:block}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:.86rem}
+.chk input{width:auto;margin-top:6px}
+.chk label{margin:0;color:var(--text);font-size:.86rem}
+.msg{display:none;margin-top:10px;padding:9px 12px;border-radius:10px;background:var(--baby);font-weight:700;font-size:.9rem}
+.msg.err{background:transparent;border:1px solid var(--red);color:var(--red)}
+.rq{border-top:1px solid var(--line);padding:12px 0}
+.rq:first-of-type{border-top:0}
+.rq .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bt{background:var(--red);color:#fff;border-radius:8px;padding:2px 10px;font-weight:800}
+.reveal{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--baby);font-size:.9rem}
+.chips{display:flex;gap:6px;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:999px;padding:4px 18px;font-weight:700}
+.chip.on{background:var(--btn);color:var(--btntext)}
+.dose{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.dose .t{font-weight:700;min-width:62px}
+.dose .n{flex:1}.dose .n small{display:block;color:var(--muted)}
+.dose.done{opacity:.55}
+.sw{display:flex;align-items:center;gap:6px;margin:0;color:var(--text)}.sw input{width:auto}
+.demo{text-align:center;margin:14px 0 6px}
+@media(min-width:700px){nav{grid-template-columns:repeat(6,1fr)}}
+.hero{padding:30px 22px}.hero h1{font-size:1.7rem}.hero .btn{margin-top:14px}
+.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.svc button{text-align:right;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:16px}
+.svc b{display:block;font-size:1.1rem}.acts{display:flex;gap:6px}
+#map{height:280px;border-radius:12px;margin-top:10px}textarea{width:100%}
+body{font-family:"Cairo",Tahoma,sans-serif;line-height:1.75}.wrap{max-width:920px;padding:16px 16px 32px}
+header{padding:6px 0 16px}.logo{display:flex;align-items:center;gap:10px;font-size:1.7rem;line-height:1.2}
+.logo i{font-style:normal;width:46px;height:46px;border-radius:14px 14px 4px 14px;background:var(--btn);color:var(--btntext);display:grid;place-items:center}.logo small{display:block;margin:0}
+nav{display:flex;gap:4px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:18px;overflow-x:auto}
+nav button{flex:1 0 auto;border:0;background:transparent;padding:9px 12px;white-space:nowrap}
+.card{border-radius:18px;padding:20px;margin-bottom:16px}.card h2{font-size:1.2rem;margin-bottom:12px}
+label{font-weight:600}input,select{min-height:46px;margin-top:4px}input[type=checkbox]{min-height:0}
+.btn{min-height:44px;transition:filter .15s}.btn:hover{filter:brightness(1.15)}.btn:disabled{opacity:.5}.btn.sm{min-height:34px;margin:4px 0}
+.hero{background:#14274E;color:#fff;border-radius:28px 28px 8px 28px;padding:38px 26px}.hero h1{font-size:clamp(1.6rem,5vw,2.4rem);line-height:1.6;max-width:18ch}.hero p{color:#BFE0F8}
+.hero form{display:flex;gap:8px;margin-top:20px;background:#BFE0F8;padding:8px;border-radius:16px}.hero input{margin:0;background:#fff;color:#14274E;border:0;min-width:0}.hero .btn{margin:0;background:#14274E;color:#fff}
+.svc button{padding:22px;border-radius:18px;line-height:2}.svc button:hover{border-color:var(--text)}.svc button:nth-child(2){border-bottom:5px solid var(--red)}
+.rq{padding:14px 0}.badge{display:inline-block;padding:0 12px;border-radius:99px;background:var(--baby);font-size:.8rem;font-weight:700}.badge.bad{background:transparent;border:1px solid var(--red);color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.stats div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px}.stats b{display:block;font-size:1.8rem}
+#toast{position:fixed;inset-inline:16px;top:16px;max-width:460px;margin:auto;background:var(--btn);color:var(--btntext);padding:13px 18px;border-radius:14px;font-weight:700;z-index:2000;display:none}
+#map{position:relative;z-index:0}
+@media(max-width:600px){nav{position:fixed;bottom:0;inset-inline:0;margin:0;border-radius:16px 16px 0 0;z-index:1000;padding-bottom:max(5px,env(safe-area-inset-bottom))}nav button{font-size:.78rem}body{padding-bottom:78px}.hero{padding:26px 18px}}
+@media(max-width:600px){nav{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible}nav button{min-width:0;white-space:normal;padding:6px 2px;font-size:.74rem;line-height:1.5}body{padding-bottom:140px}}
+#svc{grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}#svc[hidden]{display:none}
+#svc button{text-align:center;padding:14px 4px;font-weight:800;border-radius:16px}
+#svc button[aria-selected="true"]{background:var(--btn);color:var(--btntext);border-color:var(--btn)}
+@media(max-width:600px){nav{display:flex}nav button{flex:1}body{padding-bottom:90px}}
+.logo{cursor:pointer}.hb{display:flex;gap:6px;align-items:center}.hb .on{background:var(--btn);color:var(--btntext)}.hb .btn{margin:0}
+.hero .btn.light{background:#BFE0F8;color:#14274E}.hero .btn.line{background:transparent;border:2px solid #BFE0F8;color:#fff}.hero p+.btn{margin-top:18px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:16px 0}.feat div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}.feat b{display:block;font-size:1.15rem}
+.join{text-align:center}.auth{max-width:440px;margin:0 auto}.seg{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:16px}
+.seg button{border:0;border-radius:10px;padding:10px;background:transparent;color:var(--text);font-weight:800}.seg button[aria-selected="true"]{background:var(--btn);color:var(--btntext)}
+.wide{width:100%;margin-top:18px}.lnk{display:block;margin:10px auto 0;background:none;border:0;color:var(--text);text-decoration:underline}
+body{padding-bottom:0}
+@media(max-width:600px){header{flex-wrap:wrap;gap:12px}.hb{width:100%;gap:8px}#hb{display:flex;flex:1;gap:8px}#hb>*{flex:1;margin:0;white-space:nowrap;font-size:.85rem}.hb>.theme{flex:none}.logo small{white-space:nowrap}}
+</style></head><body>
+<div class="wrap"><header><div class="logo" data-a="tab" data-v="home" role="button" tabindex="0"><i>س</i><div>سند<small>صحتك في مكان واحد</small></div></div><div class="hb"><span id="hb"></span><button class="theme" id="theme" aria-label="الوضع الليلي">🌓</button></div></header>
+<div id="toast" role="status"></div><div id="svc" class="svc"></div><main id="main"></main>
+<div class="demo"><button type="button" class="btn ghost" data-a="report" data-v="دعم:">وجدت مشكلة؟ تواصل مع فريق سند بالضغط هنا!</button>
+<details><summary>سياسة الخصوصية</summary><p class="note">بيانات المواطنين أمانة، وليست سلعة. بنجمع اللي الخدمة محتاجاه بس: الحساب، التبرع، التذكيرات ومستندات طلبات الدم. المستندات خاصة ومش بيفتحها غير الإدارة.</p></details></div>
+<p class="note demo">نسخة تجريبية: استخدم بيانات وهمية بس. في الطوارئ اتصل بالإسعاف 123.</p></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+const db=supabase.createClient('https://qxwcidguegsrsqcbrpbf.supabase.co','sb_publishable_jlWv8cKecSbmQ76o8i772w_SFni3BK5');
+const $=s=>document.querySelector(s),main=$('#main');
+const e=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let user=null,role='user',tab='home',isPh=false,kind='user',mode='login';
+async function q(p){const{data,error}=await p;if(error){alert('خطأ: '+error.message);throw error}return data}
+const card=(t,h)=>'<div class="card"><h2>'+t+'</h2>'+h+'</div>';
+const F=(n,l,t='text',r='required')=>'<label>'+l+'<input name="'+n+'" type="'+t+'" step="any" '+r+'></label>';
+const BT='<label>فصيلة الدم<select name="blood_type">'+['A+','A-','B+','B-','AB+','AB-','O+','O-'].map(x=>'<option>'+x+'</option>').join('')+'</select></label>';
+const form=(id,h,btn)=>'<form id="'+id+'">'+h+'<br><button class="btn">'+btn+'</button></form>';
+const B=(a,t,v='')=>'<button type="button" class="btn sm" data-a="'+a+'" data-v="'+e(v)+'">'+t+'</button> ';
+const row=h=>'<div class="rq">'+h+'</div>';
+const list=a=>a.join('')||'<p class="note">مفيش حاجة لسه.</p>';
+const on=(id,fn)=>{const f=$('#'+id);if(f)f.onsubmit=async ev=>{ev.preventDefault();const btn=f.querySelector('button');btn.disabled=true;try{await fn(Object.fromEntries(new FormData(f)),f)}finally{btn.disabled=false}}};
+const age=d=>{if(!d)return '🔴 لم يتم التأكيد';const h=(Date.now()-new Date(d))/36e5;return (h<24?'🟢':h<=72?'🟡':'🔴')+' '+new Date(d).toLocaleString('ar-EG')};
+const log=a=>q(db.from('admin_log').insert({action:a}));
+function makeMap(points){const m=L.map('map').setView(points[0]||[30.04,31.24],points[0]?13:6);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(m);return m}
+
+const locate=()=>new Promise(r=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>r([p.coords.latitude,p.coords.longitude]),()=>r(null),{timeout:8000}):r(null));
+function km(a,p){if(!a||p.lat==null||p.lng==null)return null;const d=x=>x*Math.PI/180,h=Math.sin(d(p.lat-a[0])/2)**2+Math.cos(d(a[0]))*Math.cos(d(p.lat))*Math.sin(d(p.lng-a[1])/2)**2;return 12742*Math.asin(Math.sqrt(h))}
+let tt,last;window.alert=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',5000)};
+const ST={pending:'قيد المراجعة',approved:'معتمد',rejected:'مرفوض',correction:'محتاج تصحيح',expired:'منتهي',flagged:'تحت الفحص',suspended:'موقوف'};
+const badge=x=>'<span class="badge'+(['rejected','suspended','flagged','correction'].includes(x)?' bad':'')+'">'+(ST[x]||e(x))+'</span>';
+const isAdm=()=>role==='admin'||role==='head';
+const tiles=a=>'<div class="stats">'+a.map(x=>'<div><b>'+x[1]+'</b>'+x[0]+'</div>').join('')+'</div>';
+const medName=m=>e(m.trade_name+' '+(m.strength||''))+(m.trade_ar?' ('+e(m.trade_ar)+')':'');
+const price=m=>m.price?e(m.price)+' ج.م'+(m.price_verified?' ✅':' (غير رسمي)'):'بدون سعر';
+const clean=t=>String(t).replace(/[,()%*]/g,' ').trim();
+const match=t=>['trade_name','trade_ar','ingredient'].map(c=>c+'.ilike.%'+clean(t)+'%').join(',');
+async function findMeds(t){const r=await db.from('medicines').select('*',{count:'exact'}).or(match(t)).order('trade_name').limit(50);if(r.error){alert('خطأ: '+r.error.message);throw r.error}return[r.data,r.count]}
+async function importMeds(){const out=$('#prog');out.textContent='بيحمّل الملف...';
+ const text=await(await fetch('https://raw.githubusercontent.com/karem505/egyptian-drug-database/main/data/egyptian-drugs.csv')).text();
+ const rows=[];let r=[],c='',quo=false;for(let i=0;i<text.length;i++){const ch=text[i];
+  if(quo){if(ch!=='"')c+=ch;else if(text[i+1]==='"'){c+='"';i++}else quo=false}else if(ch==='"')quo=true;else if(ch===','){r.push(c);c=''}else if(ch==='\n'){r.push(c.replace(/\r$/,''));rows.push(r);r=[];c=''}else c+=ch}
+ if(c||r.length){r.push(c);rows.push(r)}
+ const seen=new Map();rows.slice(1).forEach(([en,ar,sci,man,cls,route,pr])=>{if(!en)return;const k=[en,sci,man].join('|').toLowerCase();seen.set(k,{ext_key:k,trade_name:en,trade_ar:ar,ingredient:sci,manufacturer:man,drug_class:cls,route,price:+pr||null})});
+ const all=[...seen.values()];for(let i=0;i<all.length;i+=1000){await q(db.from('medicines').upsert(all.slice(i,i+1000),{onConflict:'ext_key',ignoreDuplicates:true}));out.textContent=Math.min(i+1000,all.length)+' / '+all.length}
+ await log('استيراد قاعدة الأدوية');alert('الاستيراد خلص')}
+let libq='';
+const pages={
+async home(){
+ const sv=[['💊 الأدوية','اعرف الدوا متوفر في أنهي صيدلية، وبُعدها عنك.'],['🩸 قطرة','اطلب متبرع بالدم أو سجّل نفسك متبرع.'],['⏰ المواعيد','تابع مواعيد أدويتك وأدوية أهلك.']];
+ if(user){main.innerHTML='<div class="hero"><h1>محتاج دوا إيه النهاردة؟</h1><p>اكتب اسمه وشوف أقرب صيدلية عندها.</p><form id="hs"><input name="t" aria-label="اسم الدواء" placeholder="مثلًا: بانادول" required><button class="btn">ابحث</button></form></div>';
+  on('hs',async v=>{tab='med';await render();const f=$('#sf');f.elements.t.value=v.t;f.requestSubmit()});return}
+ main.innerHTML='<div class="hero"><h1>دواء، دم، ومواعيد أدوية أهلك. بحساب واحد.</h1><p>سند: صحتك في مكان واحد.</p><button class="btn light" data-a="go" data-v="user:signup">إنشاء حساب</button> <button class="btn line" data-a="go" data-v="user:login">تسجيل الدخول</button></div>'
+  +'<div class="feat">'+sv.map(x=>'<div><b>'+x[0]+'</b>'+x[1]+'</div>').join('')+'</div>'
+  +'<div class="card join"><h2>عندك صيدلية؟</h2><p>سجّلها وحدّث المتوفر عندك عشان الناس توصلك.</p><button class="btn" data-a="go" data-v="pharmacy:signup">سجّل صيدليتك</button></div>'},
+async med(){main.innerHTML=card('ابحث عن دواء',form('sf',F('t','الاسم التجاري أو المادة الفعالة'),'ابحث'))+'<div id="res"></div>';
+ on('sf',async d=>{const t=d.t.replace(/[,()%*]/g,' ').trim();
+  const sel=j=>db.from('medicines').select('*,inventory'+j+'(available,confirmed_at,pharmacies(name,phone,lat,lng,status,closed))').or(match(t)).limit(30);
+  const[have,any]=await Promise.all([q(sel('!inner').eq('inventory.available',true)),q(sel(''))]);
+  const meds=[...have,...any.filter(m=>!have.some(h=>h.id===m.id))].slice(0,30);
+  const me=await locate(),far=p=>km(me,p)??1e9;const pts=[];$('#res').innerHTML=list(meds.map(m=>{const inv=m.inventory.filter(i=>i.available&&i.pharmacies&&i.pharmacies.status==='approved'&&!i.pharmacies.closed).sort((a,b)=>far(a.pharmacies)-far(b.pharmacies));
+   inv.forEach(i=>{const p=i.pharmacies;if(p.lat!=null&&p.lng!=null)pts.push(p)});
+   return card(medName(m),e([m.ingredient,m.strength,m.form].filter(Boolean).join(' · '))+'<br>السعر: '+price(m)+
+    list(inv.map(i=>row('<b>'+e(i.pharmacies.name)+'</b> · '+e(i.pharmacies.phone)+(km(me,i.pharmacies)!=null?' · '+km(me,i.pharmacies).toFixed(1)+' كم':'')+'<br>'+age(i.confirmed_at)+(i.pharmacies.lat!=null&&i.pharmacies.lng!=null?'<br><a class="call" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+(+i.pharmacies.lat)+','+(+i.pharmacies.lng)+'">🧭 الاتجاهات</a>':''))))+B('report','إبلاغ عن معلومة غلط',m.trade_name))}))+'<div id="map"></div>';
+  const m=makeMap(pts.map(p=>[p.lat,p.lng]));pts.forEach(p=>L.marker([p.lat,p.lng]).addTo(m).bindPopup(e(p.name)));
+  if(me)L.circleMarker(me,{radius:8,color:'#D32F2F',fillOpacity:.8}).addTo(m).bindPopup('مكانك');
+  const all=pts.map(p=>[p.lat,p.lng]).concat(me?[me]:[]);if(all.length>1)m.fitBounds(all,{padding:[30,30],maxZoom:15})})},
+
+async blood(){if(!user)return pages.acc();
+ const[pub,mine,don]=await Promise.all([q(db.from('public_requests').select('*')),q(db.from('blood_requests').select('*').eq('user_id',user.id).order('id',{ascending:false})),q(db.from('donors').select('*').eq('user_id',user.id))]);
+ const d=don[0];
+ main.innerHTML=card('طلبات معتمدة',list(pub.map(r=>row('<span class="bt">'+e(r.blood_type)+'</span> '+e(r.units)+' وحدة · '+e(r.hospital)+'<br>تواصل: '+e(r.contact)+(d&&d.blood_type===r.blood_type?' · ✅ نفس فصيلتك':'')))))
+ +card('متبرع',d?'مسجل بفصيلة '+e(d.blood_type)+' '+B('undonor','إلغاء التسجيل'):form('df',BT+F('governorate','المحافظة'),'سجّلني'))
+ +card('محتاج دم؟',form('rf',F('patient','اسم المريض')+BT+F('units','عدد الوحدات','number')+F('hospital','المستشفى وعنوانه')+F('contact','رقم التواصل','tel')+F('doc','مستند المستشفى','file'),'إرسال للمراجعة'))
+ +card('طلباتي',list(mine.map(r=>row(e(r.blood_type)+' · '+e(r.hospital)+' · '+badge(r.status)+' '+e(r.reason)))));
+ on('df',async v=>{await q(db.from('donors').insert(v));render()});
+ on('rf',async(v,f)=>{const file=f.doc.files[0],path=user.id+'/'+crypto.randomUUID()+'.'+file.name.split('.').pop().replace(/\W/g,'');
+  await q(db.storage.from('medical-docs').upload(path,file));delete v.doc;await q(db.from('blood_requests').insert({...v,doc_path:path}));alert('الطلب مستني موافقة الإدارة');render()})},
+
+async rem(){if(!user)return pages.acc();const a=await q(db.from('reminders').select('*').order('at_time'));
+ main.innerHTML=card('تذكير جديد',form('mf',F('person','لمين؟ (بابا، ماما...)')+F('medicine','الدواء')+F('at_time','الميعاد','time')+F('start_date','من','date','')+F('end_date','إلى','date',''),'حفظ')+'<p class="note">حسب روشتة الدكتور. التنبيه بيشتغل والموقع مفتوح بس.</p>'+B('notif','فعّل الإشعارات'))
+ +card('المواعيد',list(a.map(r=>row('<b>'+e(r.at_time.slice(0,5))+'</b> '+e(r.person)+' · '+e(r.medicine)+' '+B('delrem','حذف',r.id)))));
+ on('mf',async v=>{v.start_date=v.start_date||null;v.end_date=v.end_date||null;await q(db.from('reminders').insert(v));render()})},
+
+async ph(){if(!user)return pages.acc();const[p]=await q(db.from('pharmacies').select('*').eq('owner',user.id));
+ if(!p){main.innerHTML=card('تسجيل صيدلية',form('pf',F('name','اسم الصيدلية')+F('phone','التليفون','tel')+F('lat','خط العرض','number')+F('lng','خط الطول','number'),'إرسال للمراجعة')+'<div id="map"></div><p class="note">اضغط على مكان الصيدلية في الخريطة.</p>');
+  const m=makeMap([]);let mk;m.on('click',c=>{const f=$('#pf');f.lat.value=c.latlng.lat.toFixed(6);f.lng.value=c.latlng.lng.toFixed(6);mk?mk.setLatLng(c.latlng):mk=L.marker(c.latlng).addTo(m)});
+  const md=user.user_metadata||{};if(md.kind==='pharmacy'){$('#pf').elements.name.value=md.name||'';$('#pf').elements.phone.value=md.phone||''}
+  on('pf',async v=>{await q(db.from('pharmacies').insert(v));render()});return}
+ if(p.status!=='approved'){main.innerHTML=card(e(p.name),'الحالة: '+badge(p.status)+' '+e(p.reason));return}
+ if(tab==='info'){main.innerHTML=card('بيانات الصيدلية','<b>'+e(p.name)+'</b> '+badge(p.status)+form('if',F('phone','التليفون','tel'),'حفظ')+'<div id="map"></div>');
+  $('#if').elements.phone.value=p.phone;const at=p.lat!=null&&p.lng!=null?[[p.lat,p.lng]]:[],m=makeMap(at);if(at.length)L.marker(at[0]).addTo(m);
+  on('if',async v=>{await q(db.from('pharmacies').update(v).eq('id',p.id));alert('اتحفظ')});return}
+ const inv=await q(db.from('inventory').select('*,medicines(*)').eq('pharmacy_id',p.id).order('confirmed_at',{ascending:false}));
+ const item=(m,x)=>row('<label class="sw"><input type="checkbox" class="pick" style="width:auto" value="'+m.id+'"> '+medName(m)+'</label><br>'+e(m.ingredient||'')+' · '+price(m)+'<br>'+(x?(x.available?'متوفر':'غير متوفر')+' · '+age(x.confirmed_at):'مش في مخزونك')+'<br>'+B('stock','متوفر',p.id+':'+m.id+':true')+B('stock','غير متوفر',p.id+':'+m.id+':false'));
+ const tools='<p><label class="sw"><input type="checkbox" id="allp"> اختار الظاهر كله</label></p>'+B('bulk','المختار متوفر',p.id+':true')+B('bulk','المختار غير متوفر',p.id+':false');
+ const bind=()=>{$('#allp').onchange=ev=>main.querySelectorAll('.pick').forEach(c=>{if(!c.closest('.rq').hidden)c.checked=ev.target.checked})};
+ if(tab==='ph'){const yes=inv.filter(x=>x.available).length,old=inv.filter(x=>Date.now()-new Date(x.confirmed_at)>2592e5).length;
+  main.innerHTML=card(e(p.name),badge(p.closed?'suspended':p.status)+(p.closed?' مغلقة مؤقتًا':'')+tiles([['متوفر',yes],['غير متوفر',inv.length-yes],['محتاج تأكيد',old]])+'<p>آخر تأكيد: '+age(inv[0]?.confirmed_at)+'</p>'+B('close',p.closed?'فتح الصيدلية':'إغلاق مؤقت',p.id+':'+!p.closed))
+   +card('مخزوني','<input id="flt" aria-label="بحث" placeholder="ابحث في مخزونك...">'+tools+list(inv.map(x=>item(x.medicines,x))));bind();
+  $('#flt').oninput=ev=>{const t=ev.target.value.toLowerCase();main.querySelectorAll('.rq').forEach(r=>{r.hidden=!r.textContent.toLowerCase().includes(t);if(r.hidden)r.querySelector('.pick').checked=false})}}
+ else{main.innerHTML=card('مكتبة الأدوية',form('ls',F('t','ابحث بالاسم أو المادة الفعالة','text',''),'بحث')+tools+'<div id="out"></div>');bind();
+  const load=async t=>{const[r,n]=await findMeds(t);$('#out').innerHTML='<p class="note">'+n+' دواء · بيظهر أول 50</p>'+list(r.map(m=>item(m,inv.find(x=>x.medicine_id===m.id))))};
+  on('ls',async v=>{libq=v.t;await load(libq)});$('#ls').elements.t.value=libq;await load(libq)}},
+
+async admin(){const head=role==='head';
+ if(tab==='a_med'){main.innerHTML=card('استيراد قاعدة الأدوية','<p class="note">قاعدة بيانات عامة غير رسمية (مش من هيئة الدواء)، حوالي 25 ألف دواء.</p>'+B('import','استيراد')+'<div id="prog"></div>')
+   +card('إضافة دواء',form('nm',F('trade_name','الاسم التجاري')+F('ingredient','المادة الفعالة')+F('strength','التركيز','text','')+F('form','الشكل','text','')+F('price','السعر','number',''),'إضافة'))
+   +card('الأدوية',form('ls',F('t','بحث','text',''),'بحث')+'<div id="out"></div>');
+  const load=async t=>{const[r,n]=await findMeds(t);$('#out').innerHTML='<p class="note">'+n+' دواء</p>'+list(r.map(m=>row(medName(m)+' · '+price(m)+' '+B('price','تعديل السعر',m.id))))};
+  on('ls',async v=>load(v.t));on('nm',async v=>{v.price=v.price||null;await q(db.from('medicines').insert(v));await log('إضافة دواء '+v.trade_name);alert('اتضاف');load(v.trade_name)});return load('')}
+ if(tab==='a_log'){const[logs,reps]=await Promise.all([q(db.from('admin_log').select('*').order('id',{ascending:false}).limit(50)),q(db.from('reports').select('*').order('id',{ascending:false}).limit(30))]);
+  main.innerHTML=card('البلاغات',list(reps.map(r=>row(e(r.body)))))+card('سجل النشاط',list(logs.map(l=>row(e(l.action)+' · '+new Date(l.created_at).toLocaleString('ar-EG')))));return}
+ if(tab==='a_team'&&head){const a=await q(db.rpc('list_admins'));
+  main.innerHTML=card('فريق الإدارة',list(a.map(x=>row(e(x.email)+' · '+(x.role==='head'?'رئيس الإدارة':'أدمن')+(x.role==='head'?'':'<br>'+B('head','شيل الصلاحية','remove_admin|'+x.email)+B('head','حذف الحساب','delete|'+x.email))))))
+   +card('إنشاء حساب أدمن',form('am',F('email','إيميل الأدمن الجديد','email')+F('password','كلمة مرور مؤقتة','text','required minlength="8"'),'إنشاء الحساب'))+card('حذف أي حساب',form('dx',F('email','إيميل الحساب','email'),'حذف نهائي'));
+  on('am',async v=>{const tmp=supabase.createClient(db.supabaseUrl,db.supabaseKey,{auth:{persistSession:false,autoRefreshToken:false,storageKey:'sanad-new-admin'}});
+   const d=await q(tmp.auth.signUp({email:v.email,password:v.password}));
+   if(!d.user?.identities?.length)return alert('الإيميل ده عليه حساب بالفعل. استخدم إيميل جديد.');
+   await q(db.rpc('head_action',{target:v.email,action:'make_admin'}));render();alert('اتعمل الحساب. لازم يأكده من إيميله قبل ما يدخل.')});
+  on('dx',async v=>{if(!confirm('حذف '+v.email+' نهائيًا؟'))return;await q(db.rpc('head_action',{target:v.email,action:'delete'}));alert('اتمسح');render()});return}
+ const[ph,req,inv]=await Promise.all([q(db.from('pharmacies').select('*')),q(db.from('blood_requests').select('*').in('status',['pending','flagged'])),q(db.from('inventory').select('pharmacy_id,available,confirmed_at'))]);
+ if(tab==='a_req'){main.innerHTML=card('طلبات الدم',list(req.map(r=>row((r.status==='flagged'?'⚠️ مشتبه: '+e(r.reason)+'<br>':'')+[r.patient,r.blood_type,r.hospital,r.contact].map(e).join(' · ')+'<br>'+B('doc','افتح المستند',r.doc_path)+B('rq','موافقة',r.id+':approved')+B('rq','رفض',r.id+':rejected')+B('rq','تصحيح',r.id+':correction')+B('rq','اشتباه/تكرار',r.id+':flagged')))));return}
+ const mine=id=>inv.filter(i=>i.pharmacy_id===id),last=id=>mine(id).map(i=>i.confirmed_at).sort().pop();
+ if(tab==='a_ph'){main.innerHTML=card('اعتماد الصيدليات',list(ph.map(p=>row('<b>'+e(p.name)+'</b> · '+e(p.phone)+' '+badge(p.status)+'<br>'+B('pst','اعتماد/استرجاع',p.id+':approved')+B('pst','رفض',p.id+':rejected')+B('pst','إيقاف',p.id+':suspended')+(head?B('delph','حذف',p.id):'')))));return}
+ if(tab==='a_stock'){main.innerHTML=card('متابعة المخزون',list(ph.map(p=>{const m=mine(p.id),y=m.filter(i=>i.available).length;return row('<b>'+e(p.name)+'</b><br>'+age(last(p.id))+' · متوفر '+y+' · غير متوفر '+(m.length-y))})));return}
+ main.innerHTML=card('نظرة عامة',tiles([['كل الصيدليات',ph.length],['معتمدة',ph.filter(p=>p.status==='approved').length],['مستنية',ph.filter(p=>p.status==='pending').length],['طلبات دم للمراجعة',req.length],['مخزون قديم',ph.filter(p=>!last(p.id)||Date.now()-new Date(last(p.id))>2592e5).length]]))},
+
+async acc(){
+ if(user){main.innerHTML=card('حسابي',e(user.email)+'<br>'+B('out','تسجيل خروج')+B('pass','تغيير كلمة المرور')+(isAdm()?'':B('delme','حذف الحساب')));return}
+ const up=mode==='signup',ph=kind==='pharmacy';
+ const seg=(k,t)=>'<button type="button" data-a="go" data-v="'+k+':'+mode+'" aria-selected="'+(kind===k)+'">'+t+'</button>';
+ main.innerHTML='<div class="auth card"><div class="seg">'+seg('user','👤 مستخدم')+seg('pharmacy','🏪 صيدلية')+'</div><h2>'+(up?'إنشاء حساب ':'تسجيل دخول ')+(ph?'صيدلية':'مستخدم')+'</h2><form id="lf">'
+  +(up?F('name',ph?'اسم الصيدلية':'الاسم')+F('phone','رقم الموبايل','tel'):'')+F('email','الإيميل','email')+F('password','كلمة المرور','password','required minlength="8"')
+  +(up?F('password2','تأكيد كلمة المرور','password'):'')+'<button class="btn wide">'+(up?'إنشاء الحساب':'دخول')+'</button></form>'
+  +'<button type="button" class="lnk" data-a="go" data-v="'+kind+':'+(up?'login':'signup')+'">'+(up?'عندك حساب؟ سجّل دخول':'معندكش حساب؟ اعمل واحد')+'</button>'
+  +(up?'':'<button type="button" class="lnk" data-a="forgot">نسيت كلمة المرور</button>')+'</div>';
+ on('lf',async v=>{if(up){if(v.password!==v.password2)return alert('كلمتين المرور مش زي بعض');
+   await q(db.auth.signUp({email:v.email,password:v.password,options:{data:{kind,name:v.name,phone:v.phone}}}));mode='login';render();return alert('افتح إيميلك وأكد الحساب، وبعدين سجّل دخول.')}
+  await q(db.auth.signInWithPassword({email:v.email,password:v.password}));tab='home';await start()})}
+};
+
+pages.lib=pages.info=pages.ph;
+for(const k of ['a_over','a_ph','a_req','a_stock','a_med','a_log','a_team'])pages[k]=pages.admin;
+document.onclick=async ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,[id,x,y]=v.split(':'),f=$('#lf');
+ if(a==='tab'){tab=v;return render()}
+ if(a==='go'){[kind,mode]=v.split(':');tab='acc';return render()}
+ if(a==='signup'){if(!f.reportValidity())return;await q(db.auth.signUp({email:f.email.value,password:f.password.value}));return alert('افتح إيميلك وأكد الحساب، وبعدين ادخل.')}
+ if(a==='forgot'){if(!f.email.value)return alert('اكتب إيميلك الأول');await q(db.auth.resetPasswordForEmail(f.email.value,location.protocol.startsWith('http')?{redirectTo:location.origin+location.pathname}:{}));return alert('بعتنا رابط على إيميلك')}
+ if(a==='pass'){const p=prompt('كلمة المرور الجديدة (8 حروف على الأقل)');if(p){await q(db.auth.updateUser({password:p}));alert('تم')}return}
+ if(a==='out'){await q(db.auth.signOut());tab='med';return start()}
+ if(a==='delme'){if(!confirm('حسابك وكل بياناتك هيتمسحوا نهائيًا. متأكد؟'))return;
+  const files=await q(db.storage.from('medical-docs').list(user.id,{limit:1000}));
+  if(files.length)await q(db.storage.from('medical-docs').remove(files.map(x=>user.id+'/'+x.name)));
+  await q(db.rpc('delete_me'));await db.auth.signOut({scope:'local'});alert('الحساب اتمسح');tab='home';return start()}
+ if(a==='bulk'){const ids=[...main.querySelectorAll('.pick:checked')].map(c=>+c.value);if(!ids.length)return alert('اختار دوا الأول');
+  await q(db.from('inventory').upsert(ids.map(m=>({pharmacy_id:+id,medicine_id:m,available:x==='true'}))));return render()}
+ if(a==='price'){const t=prompt('السعر الرسمي بالجنيه');if(!(+t>0))return;const ok=confirm('اتأكدت من السعر من مصدر معتمد؟ (موافق = متحقق)');
+  await q(db.from('medicines').update({price:+t,price_verified:ok}).eq('id',v));await log('تعديل سعر دواء #'+v+' → '+t);return render()}
+ if(a==='import'){b.disabled=true;try{await importMeds()}finally{b.disabled=false}return render()}
+ if(a==='head'){const[act,mail]=v.split('|');if(!confirm('متأكد؟ '+mail))return;await q(db.rpc('head_action',{target:mail,action:act}));return render()}
+ if(a==='delph'){if(!confirm('حذف الصيدلية نهائيًا؟'))return;await q(db.from('pharmacies').delete().eq('id',v));await log('حذف صيدلية #'+v);return render()}
+ if(a==='notif')return window.Notification&&Notification.requestPermission();
+ if(a==='report'){if(!user)return alert('سجّل دخول الأول');const t=prompt('اشرح المشكلة');if(t){await q(db.from('reports').insert({body:v+' '+t}));alert('وصل')}return}
+ if(a==='doc'){const w=window.open('','_blank'),d=await q(db.storage.from('medical-docs').createSignedUrl(v,60));return w.location=d.signedUrl}
+ if(a==='undonor')await q(db.from('donors').delete().eq('user_id',user.id));
+ if(a==='delrem')await q(db.from('reminders').delete().eq('id',v));
+ if(a==='close')await q(db.from('pharmacies').update({closed:x==='true'}).eq('id',id));
+ if(a==='stock')await q(db.from('inventory').upsert({pharmacy_id:+id,medicine_id:+x,available:y==='true'}));
+ if(a==='rq'||a==='pst'){const reason=x==='approved'?null:prompt('السبب');if(reason===''||(x!=='approved'&&reason===null))return;
+  await q(db.from(a==='rq'?'blood_requests':'pharmacies').update({status:x,reason}).eq('id',id));await log(a+' #'+id+' → '+x+' '+(reason||''))}
+ render()};
+
+function render(){
+ const only=user&&isPh&&!isAdm(),adm=user&&isAdm();
+ const items=adm?[['a_over','نظرة عامة'],['a_ph','الصيدليات'],['a_req','طلبات الدم'],['a_stock','المتابعة'],['a_med','الأدوية'],['a_log','السجل'],...(role==='head'?[['a_team','الفريق']]:[])]
+  :only?[['ph','📦 المخزون'],['lib','📚 المكتبة'],['info','🏪 البيانات']]:[['med','💊 الأدوية'],['blood','🩸 قطرة'],['rem','⏰ المواعيد']];
+ if(!user&&tab!=='acc')tab='home';
+ if(adm&&tab!=='acc'&&!items.some(x=>x[0]===tab))tab='a_over';
+ if(only&&!['ph','lib','info','acc'].includes(tab))tab='ph';
+ $('#hb').innerHTML=user?'<button type="button" class="theme'+(tab==='acc'?' on':'')+'" data-a="tab" data-v="acc">حسابي</button> ':'<button type="button" class="btn sm" data-a="go" data-v="user:login">تسجيل الدخول</button> ';
+ $('#svc').innerHTML=items.map(x=>'<button type="button" data-a="tab" data-v="'+x[0]+'" aria-selected="'+(tab===x[0])+'">'+x[1]+'</button>').join('');
+ $('#svc').hidden=!user;
+ if(tab!==last){last=tab;main.innerHTML='<p class="note">جاري التحميل...</p>';scrollTo(0,0)}return pages[tab]()}
+async function start(){user=(await db.auth.getSession()).data.session?.user||null;role='user';isPh=false;
+ if(user){role=(await q(db.from('profiles').select('role').eq('id',user.id)))[0]?.role||'user';
+  isPh=user.user_metadata?.kind==='pharmacy'||(await q(db.from('pharmacies').select('id').eq('owner',user.id))).length>0}
+ return render()}
+db.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')setTimeout(()=>{const p=prompt('كلمة المرور الجديدة');if(p)q(db.auth.updateUser({password:p}))})});
+
+const sent={};setInterval(async()=>{if(!user||window.Notification?.permission!=='granted')return;const n=new Date(),day=n.toLocaleDateString('en-CA'),now=n.toTimeString().slice(0,5);
+ const{data}=await db.from('reminders').select('*');(data||[]).forEach(r=>{const k=r.id+day;if(r.at_time.slice(0,5)===now&&!sent[k]&&(!r.start_date||r.start_date<=day)&&(!r.end_date||r.end_date>=day)){sent[k]=1;new Notification('سند: '+r.medicine,{body:r.person||''})}})},30000);
+
+const R=document.documentElement;try{R.dataset.theme=localStorage.getItem('sanad-theme')||''}catch(x){}
+$('#theme').onclick=()=>{const d=R.dataset.theme?R.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;R.dataset.theme=d?'light':'dark';try{localStorage.setItem('sanad-theme',R.dataset.theme)}catch(x){}};
+start();
+</script></body></html>
