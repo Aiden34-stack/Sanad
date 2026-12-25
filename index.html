@@ -220,11 +220,14 @@ async admin(){const head=role==='head';
   main.innerHTML=card('البلاغات',list(reps.map(r=>row(e(r.body)))))+(head?card('سجل النشاط',list(logs.map(l=>row('القرار بواسطة: <b>'+e(l.admin_name||'بدون اسم')+'</b> ('+e(l.admin_email||'غير معروف')+')<br>'+e(l.action)+(l.reason?'<br>السبب: '+e(l.reason):'')+'<br>'+new Date(l.created_at).toLocaleString('ar-EG'))))):'');return}
  if(tab==='a_team'&&head){const a=await q(db.rpc('list_admins'));
   main.innerHTML=card('فريق الإدارة',list(a.map(x=>row('<b>'+e(x.name||'بدون اسم')+'</b> · '+e(x.email)+(x.phone?' · '+e(x.phone):'')+(x.pending?' <span class="badge">لسه ما كملش حسابه</span>':'')+'<br>'+(x.role==='head'?'رئيس الإدارة':'أدمن')+'<br>'+B('name','تغيير الاسم',x.email)+(x.role==='head'?'':B('head','حذف الحساب','delete|'+x.email)+B('head','شيل الصلاحية','remove_admin|'+x.email))))))
-   +card('إنشاء حساب أدمن',form('am',F('name','اسم الأدمن')+F('email','إيميل الأدمن الجديد','email')+F('password','كلمة مرور مؤقتة','text','required minlength="8"'),'إنشاء الحساب'))+card('حذف أي حساب',form('dx',F('email','إيميل الحساب','email'),'حذف نهائي'));
+   +card('إنشاء حساب أدمن',form('am',F('name','اسم الأدمن')+F('email','إيميل الأدمن الجديد','email')+F('password','كلمة مرور مؤقتة','text','required minlength="8"'),'إنشاء الحساب'))
+   +card('ترقية حساب موجود إلى أدمن',form('promote',F('name','اسم الأدمن')+F('email','إيميل الحساب الموجود','email'),'ترقية الحساب')+'<p class="note">استخدم إيميل حساب موجود بالفعل في سند. الحساب هيحتفظ بكلمة مروره الحالية، ومش هيتبعت إيميل تسجيل جديد.</p>')
+   +card('حذف أي حساب',form('dx',F('email','إيميل الحساب','email'),'حذف نهائي'));
   on('am',async v=>{const tmp=supabase.createClient(db.supabaseUrl,db.supabaseKey,{auth:{persistSession:false,autoRefreshToken:false,storageKey:'sanad-new-admin'}});
    const d=await q(tmp.auth.signUp({email:v.email,password:v.password}));
    if(!d.user?.identities?.length)return alert('الإيميل ده عليه حساب بالفعل. استخدم إيميل جديد.');
    await q(db.rpc('head_action',{target:v.email,action:'make_admin'}));await q(db.rpc('set_admin_name',{target:v.email,new_name:v.name}));render();alert('اتعمل الحساب. لازم يأكده من إيميله قبل ما يدخل.')});
+  on('promote',async v=>{if(!confirm('ترقية الحساب '+v.email+' إلى أدمن؟'))return;await q(db.rpc('head_action',{target:v.email,action:'make_admin'}));await q(db.rpc('set_admin_name',{target:v.email,new_name:v.name}));await start();alert('تمت ترقية الحساب. عند تسجيل الدخول، هيُطلب من صاحبه تعيين كلمة مرور جديدة وإكمال بياناته.')});
   on('dx',async v=>{const why=(prompt('سبب الحذف النهائي (إجباري)')||'').trim();if(!why)return;await q(db.rpc('head_action',{target:v.email,action:'delete',why}));alert('اتمسح');render()});return}
  const old=await q(db.from('blood_requests').select('id,doc_path').eq('doc_deleted',false).or('status.in.(rejected,correction,expired),expires_at.lt.'+new Date().toISOString()));
  if(old.length){await q(db.storage.from('medical-docs').remove(old.map(x=>x.doc_path)));await q(db.rpc('mark_docs_deleted',{ids:old.map(x=>x.id)}))}
