@@ -101,6 +101,7 @@ label{font-weight:600}input,select{min-height:46px;margin-top:4px}input[type=che
 .wide{width:100%;margin-top:18px}.lnk{display:block;margin:10px auto 0;background:none;border:0;color:var(--text);text-decoration:underline}
 body{padding-bottom:0}
 @media(max-width:600px){header{flex-wrap:wrap;gap:12px}.hb{width:100%;gap:8px}#hb{display:flex;flex:1;gap:8px}#hb>*{flex:1;margin:0;white-space:nowrap;font-size:.85rem}.hb>.theme{flex:none}.logo small{white-space:nowrap}}
+#svc:not(.usr) button:nth-child(2){border-bottom:1px solid var(--line)}#svc:not(.usr) button:nth-child(2)[aria-selected="true"]{border-color:var(--btn)}
 </style></head><body>
 <div class="wrap"><header><div class="logo" data-a="tab" data-v="home" role="button" tabindex="0"><i>س</i><div>سند<small>صحتك في مكان واحد</small></div></div><div class="hb"><span id="hb"></span><button class="theme" id="theme" aria-label="الوضع الليلي">🌓</button></div></header>
 <div id="toast" role="status"></div><div id="svc" class="svc"></div><main id="main"></main>
@@ -113,7 +114,7 @@ body{padding-bottom:0}
 const db=supabase.createClient('https://qxwcidguegsrsqcbrpbf.supabase.co','sb_publishable_jlWv8cKecSbmQ76o8i772w_SFni3BK5');
 const $=s=>document.querySelector(s),main=$('#main');
 const e=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let user=null,role='user',tab='home',isPh=false,kind='user',mode='login';
+let user=null,role='user',tab='home',isPh=false,needSetup=false,kind='user',mode='login';
 async function q(p){const{data,error}=await p;if(error){alert('خطأ: '+error.message);throw error}return data}
 const card=(t,h)=>'<div class="card"><h2>'+t+'</h2>'+h+'</div>';
 const F=(n,l,t='text',r='required')=>'<label>'+l+'<input name="'+n+'" type="'+t+'" step="any" '+r+'></label>';
@@ -147,14 +148,14 @@ async function importMeds(){const out=$('#prog');out.textContent='بيحمّل �
  if(c||r.length){r.push(c);rows.push(r)}
  const seen=new Map();rows.slice(1).forEach(([en,ar,sci,man,cls,route,pr])=>{if(!en)return;const k=[en,sci,man].join('|').toLowerCase();seen.set(k,{ext_key:k,trade_name:en,trade_ar:ar,ingredient:sci,manufacturer:man,drug_class:cls,route,price:+pr||null})});
  const all=[...seen.values()];for(let i=0;i<all.length;i+=1000){await q(db.from('medicines').upsert(all.slice(i,i+1000),{onConflict:'ext_key',ignoreDuplicates:true}));out.textContent=Math.min(i+1000,all.length)+' / '+all.length}
- await log('استيراد قاعدة الأدوية');alert('الاستيراد خلص')}
+ alert('الاستيراد خلص')}
 let libq='';
 const pages={
 async home(){
- const sv=[['💊 الأدوية','اعرف الدوا متوفر في أنهي صيدلية، وبُعدها عنك.'],['🩸 قطرة','اطلب متبرع بالدم أو سجّل نفسك متبرع.'],['⏰ المواعيد','تابع مواعيد أدويتك وأدوية أهلك.']];
+ const sv=[['💊 الأدوية','اعرف الدوا متوفر في أنهي صيدلية، وبُعدها عنك.'],['🩸 قطرة','اطلب متبرع بالدم أو سجّل نفسك متبرع.'],['⏰ المواعيد','تابع مواعيد أدويتك وأدوية عائلتك.']];
  if(user){main.innerHTML='<div class="hero"><h1>محتاج دوا إيه النهاردة؟</h1><p>اكتب اسمه وشوف أقرب صيدلية عندها.</p><form id="hs"><input name="t" aria-label="اسم الدواء" placeholder="مثلًا: بانادول" required><button class="btn">ابحث</button></form></div>';
   on('hs',async v=>{tab='med';await render();const f=$('#sf');f.elements.t.value=v.t;f.requestSubmit()});return}
- main.innerHTML='<div class="hero"><h1>دواء، دم، ومواعيد أدوية أهلك. بحساب واحد.</h1><p>سند: صحتك في مكان واحد.</p><button class="btn light" data-a="go" data-v="user:signup">إنشاء حساب</button> <button class="btn line" data-a="go" data-v="user:login">تسجيل الدخول</button></div>'
+ main.innerHTML='<div class="hero"><h1>دواء، دم، ومواعيد أدوية عائلتك. بحساب واحد.</h1><p>سند: صحتك في مكان واحد.</p><button class="btn light" data-a="go" data-v="user:signup">إنشاء حساب</button> <button class="btn line" data-a="go" data-v="user:login">تسجيل الدخول</button></div>'
   +'<div class="feat">'+sv.map(x=>'<div><b>'+x[0]+'</b>'+x[1]+'</div>').join('')+'</div>'
   +'<div class="card join"><h2>عندك صيدلية؟</h2><p>سجّلها وحدّث المتوفر عندك عشان الناس توصلك.</p><button class="btn" data-a="go" data-v="pharmacy:signup">سجّل صيدليتك</button></div>'},
 async med(){main.innerHTML=card('ابحث عن دواء',form('sf',F('t','الاسم التجاري أو المادة الفعالة'),'ابحث'))+'<div id="res"></div>';
@@ -173,7 +174,7 @@ async med(){main.innerHTML=card('ابحث عن دواء',form('sf',F('t','الا
 async blood(){if(!user)return pages.acc();
  const[pub,mine,don]=await Promise.all([q(db.from('public_requests').select('*')),q(db.from('blood_requests').select('*').eq('user_id',user.id).order('id',{ascending:false})),q(db.from('donors').select('*').eq('user_id',user.id))]);
  const d=don[0];
- main.innerHTML=card('طلبات معتمدة',list(pub.map(r=>row('<span class="bt">'+e(r.blood_type)+'</span> '+e(r.units)+' وحدة · '+e(r.hospital)+'<br>تواصل: '+e(r.contact)+(d&&d.blood_type===r.blood_type?' · ✅ نفس فصيلتك':'')))))
+ main.innerHTML=card('طلبات معتمدة',list(pub.map(r=>row('<span class="bt">'+e(r.blood_type)+'</span> '+e(r.units)+' وحدة · '+e(r.hospital)+'<br>'+B('contact','عايز أتبرع: اظهر الرقم',r.id)+(d&&d.blood_type===r.blood_type?' · ✅ نفس فصيلتك':'')))))
  +card('متبرع',d?'مسجل بفصيلة '+e(d.blood_type)+' '+B('undonor','إلغاء التسجيل'):form('df',BT+F('governorate','المحافظة'),'سجّلني'))
  +card('محتاج دم؟',form('rf',F('patient','اسم المريض')+BT+F('units','عدد الوحدات','number')+F('hospital','المستشفى وعنوانه')+F('contact','رقم التواصل','tel')+F('doc','مستند المستشفى','file'),'إرسال للمراجعة'))
  +card('طلباتي',list(mine.map(r=>row(e(r.blood_type)+' · '+e(r.hospital)+' · '+badge(r.status)+' '+e(r.reason)))));
@@ -187,10 +188,12 @@ async rem(){if(!user)return pages.acc();const a=await q(db.from('reminders').sel
  on('mf',async v=>{v.start_date=v.start_date||null;v.end_date=v.end_date||null;await q(db.from('reminders').insert(v));render()})},
 
 async ph(){if(!user)return pages.acc();const[p]=await q(db.from('pharmacies').select('*').eq('owner',user.id));
- if(!p){main.innerHTML=card('تسجيل صيدلية',form('pf',F('name','اسم الصيدلية')+F('phone','التليفون','tel')+F('lat','خط العرض','number')+F('lng','خط الطول','number'),'إرسال للمراجعة')+'<div id="map"></div><p class="note">اضغط على مكان الصيدلية في الخريطة.</p>');
+ if(!p){main.innerHTML=card('تسجيل صيدلية',form('pf',F('name','اسم الصيدلية')+F('phone','التليفون','tel')+F('lat','خط العرض','number')+F('lng','خط الطول','number')+'<label>صورة PNG لمستندات الصيدلية الرسمية من وزارة الصحة<input name="doc" type="file" accept="image/png" required></label>','إرسال للمراجعة')+'<div id="map"></div><p class="note">اضغط على مكان الصيدلية في الخريطة.</p>');
   const m=makeMap([]);let mk;m.on('click',c=>{const f=$('#pf');f.lat.value=c.latlng.lat.toFixed(6);f.lng.value=c.latlng.lng.toFixed(6);mk?mk.setLatLng(c.latlng):mk=L.marker(c.latlng).addTo(m)});
   const md=user.user_metadata||{};if(md.kind==='pharmacy'){$('#pf').elements.name.value=md.name||'';$('#pf').elements.phone.value=md.phone||''}
-  on('pf',async v=>{await q(db.from('pharmacies').insert(v));render()});return}
+  on('pf',async(v,f)=>{const file=f.elements.doc.files[0];if(file.type!=='image/png'||file.size>5e6)return alert('لازم صورة PNG أقل من 5 ميجا');
+   const path=user.id+'/'+crypto.randomUUID()+'.png';await q(db.storage.from('medical-docs').upload(path,file));
+   await q(db.rpc('register_pharmacy',{p_name:v.name,p_phone:v.phone,p_lat:+v.lat,p_lng:+v.lng,p_doc:path}));alert('الطلب اتبعت للإدارة');render()});return}
  if(p.status!=='approved'){main.innerHTML=card(e(p.name),'الحالة: '+badge(p.status)+' '+e(p.reason));return}
  if(tab==='info'){main.innerHTML=card('بيانات الصيدلية','<b>'+e(p.name)+'</b> '+badge(p.status)+form('if',F('phone','التليفون','tel'),'حفظ')+'<div id="map"></div>');
   $('#if').elements.phone.value=p.phone;const at=p.lat!=null&&p.lng!=null?[[p.lat,p.lng]]:[],m=makeMap(at);if(at.length)L.marker(at[0]).addTo(m);
@@ -212,21 +215,23 @@ async admin(){const head=role==='head';
    +card('إضافة دواء',form('nm',F('trade_name','الاسم التجاري')+F('ingredient','المادة الفعالة')+F('strength','التركيز','text','')+F('form','الشكل','text','')+F('price','السعر','number',''),'إضافة'))
    +card('الأدوية',form('ls',F('t','بحث','text',''),'بحث')+'<div id="out"></div>');
   const load=async t=>{const[r,n]=await findMeds(t);$('#out').innerHTML='<p class="note">'+n+' دواء</p>'+list(r.map(m=>row(medName(m)+' · '+price(m)+' '+B('price','تعديل السعر',m.id))))};
-  on('ls',async v=>load(v.t));on('nm',async v=>{v.price=v.price||null;await q(db.from('medicines').insert(v));await log('إضافة دواء '+v.trade_name);alert('اتضاف');load(v.trade_name)});return load('')}
+  on('ls',async v=>load(v.t));on('nm',async v=>{v.price=v.price||null;await q(db.from('medicines').insert(v));alert('اتضاف');load(v.trade_name)});return load('')}
  if(tab==='a_log'){const[logs,reps]=await Promise.all([q(db.from('admin_log').select('*').order('id',{ascending:false}).limit(50)),q(db.from('reports').select('*').order('id',{ascending:false}).limit(30))]);
-  main.innerHTML=card('البلاغات',list(reps.map(r=>row(e(r.body)))))+card('سجل النشاط',list(logs.map(l=>row(e(l.action)+' · '+new Date(l.created_at).toLocaleString('ar-EG')))));return}
+  main.innerHTML=card('البلاغات',list(reps.map(r=>row(e(r.body)))))+(head?card('سجل النشاط',list(logs.map(l=>row('القرار بواسطة: <b>'+e(l.admin_name||'بدون اسم')+'</b> ('+e(l.admin_email||'غير معروف')+')<br>'+e(l.action)+(l.reason?'<br>السبب: '+e(l.reason):'')+'<br>'+new Date(l.created_at).toLocaleString('ar-EG'))))):'');return}
  if(tab==='a_team'&&head){const a=await q(db.rpc('list_admins'));
-  main.innerHTML=card('فريق الإدارة',list(a.map(x=>row(e(x.email)+' · '+(x.role==='head'?'رئيس الإدارة':'أدمن')+(x.role==='head'?'':'<br>'+B('head','شيل الصلاحية','remove_admin|'+x.email)+B('head','حذف الحساب','delete|'+x.email))))))
-   +card('إنشاء حساب أدمن',form('am',F('email','إيميل الأدمن الجديد','email')+F('password','كلمة مرور مؤقتة','text','required minlength="8"'),'إنشاء الحساب'))+card('حذف أي حساب',form('dx',F('email','إيميل الحساب','email'),'حذف نهائي'));
+  main.innerHTML=card('فريق الإدارة',list(a.map(x=>row('<b>'+e(x.name||'بدون اسم')+'</b> · '+e(x.email)+(x.phone?' · '+e(x.phone):'')+(x.pending?' <span class="badge">لسه ما كملش حسابه</span>':'')+'<br>'+(x.role==='head'?'رئيس الإدارة':'أدمن')+'<br>'+B('name','تغيير الاسم',x.email)+(x.role==='head'?'':B('head','حذف الحساب','delete|'+x.email)+B('head','شيل الصلاحية','remove_admin|'+x.email))))))
+   +card('إنشاء حساب أدمن',form('am',F('name','اسم الأدمن')+F('email','إيميل الأدمن الجديد','email')+F('password','كلمة مرور مؤقتة','text','required minlength="8"'),'إنشاء الحساب'))+card('حذف أي حساب',form('dx',F('email','إيميل الحساب','email'),'حذف نهائي'));
   on('am',async v=>{const tmp=supabase.createClient(db.supabaseUrl,db.supabaseKey,{auth:{persistSession:false,autoRefreshToken:false,storageKey:'sanad-new-admin'}});
    const d=await q(tmp.auth.signUp({email:v.email,password:v.password}));
    if(!d.user?.identities?.length)return alert('الإيميل ده عليه حساب بالفعل. استخدم إيميل جديد.');
-   await q(db.rpc('head_action',{target:v.email,action:'make_admin'}));render();alert('اتعمل الحساب. لازم يأكده من إيميله قبل ما يدخل.')});
-  on('dx',async v=>{if(!confirm('حذف '+v.email+' نهائيًا؟'))return;await q(db.rpc('head_action',{target:v.email,action:'delete'}));alert('اتمسح');render()});return}
+   await q(db.rpc('head_action',{target:v.email,action:'make_admin'}));await q(db.rpc('set_admin_name',{target:v.email,new_name:v.name}));render();alert('اتعمل الحساب. لازم يأكده من إيميله قبل ما يدخل.')});
+  on('dx',async v=>{const why=(prompt('سبب الحذف النهائي (إجباري)')||'').trim();if(!why)return;await q(db.rpc('head_action',{target:v.email,action:'delete',why}));alert('اتمسح');render()});return}
+ const old=await q(db.from('blood_requests').select('id,doc_path').eq('doc_deleted',false).or('status.in.(rejected,correction,expired),expires_at.lt.'+new Date().toISOString()));
+ if(old.length){await q(db.storage.from('medical-docs').remove(old.map(x=>x.doc_path)));await q(db.rpc('mark_docs_deleted',{ids:old.map(x=>x.id)}))}
  const[ph,req,inv]=await Promise.all([q(db.from('pharmacies').select('*')),q(db.from('blood_requests').select('*').in('status',['pending','flagged'])),q(db.from('inventory').select('pharmacy_id,available,confirmed_at'))]);
- if(tab==='a_req'){main.innerHTML=card('طلبات الدم',list(req.map(r=>row((r.status==='flagged'?'⚠️ مشتبه: '+e(r.reason)+'<br>':'')+[r.patient,r.blood_type,r.hospital,r.contact].map(e).join(' · ')+'<br>'+B('doc','افتح المستند',r.doc_path)+B('rq','موافقة',r.id+':approved')+B('rq','رفض',r.id+':rejected')+B('rq','تصحيح',r.id+':correction')+B('rq','اشتباه/تكرار',r.id+':flagged')))));return}
+ if(tab==='a_req'){main.innerHTML=card('طلبات الدم',list(req.map(r=>row((r.status==='flagged'?'⚠️ مشتبه: '+e(r.reason)+'<br>':'')+[r.patient,r.blood_type,r.hospital,r.contact].map(e).join(' · ')+'<br>'+(r.doc_deleted?'<span class="badge">المستند اتمسح</span> ':B('doc','افتح المستند',r.doc_path))+B('rq','موافقة',r.id+':approved')+B('rq','رفض',r.id+':rejected')+B('rq','تصحيح',r.id+':correction')+B('rq','اشتباه/تكرار',r.id+':flagged')))));return}
  const mine=id=>inv.filter(i=>i.pharmacy_id===id),last=id=>mine(id).map(i=>i.confirmed_at).sort().pop();
- if(tab==='a_ph'){main.innerHTML=card('اعتماد الصيدليات',list(ph.map(p=>row('<b>'+e(p.name)+'</b> · '+e(p.phone)+' '+badge(p.status)+'<br>'+B('pst','اعتماد/استرجاع',p.id+':approved')+B('pst','رفض',p.id+':rejected')+B('pst','إيقاف',p.id+':suspended')+(head?B('delph','حذف',p.id):'')))));return}
+ if(tab==='a_ph'){const docs=await q(db.from('pharmacy_docs').select('*'));main.innerHTML=card('اعتماد الصيدليات',list(ph.map(p=>{const d=docs.find(x=>x.pharmacy_id===p.id);return row('<b>'+e(p.name)+'</b> · '+e(p.phone)+' '+badge(p.status)+'<br>'+(d?e(d.email)+' · '+new Date(d.created_at).toLocaleDateString('ar-EG')+'<br>'+B('doc','افتح المستند',d.doc_path):'<span class="badge bad">مفيش مستند</span> ')+(p.lat!=null&&p.lng!=null?'<a class="call" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+(+p.lat)+','+(+p.lng)+'">🗺️ الموقع</a>':'')+'<br>'+B('pst','اعتماد/استرجاع',p.id+':approved')+B('pst','رفض',p.id+':rejected')+B('pst','إيقاف',p.id+':suspended')+(head?B('delph','حذف',p.id):''))})));return}
  if(tab==='a_stock'){main.innerHTML=card('متابعة المخزون',list(ph.map(p=>{const m=mine(p.id),y=m.filter(i=>i.available).length;return row('<b>'+e(p.name)+'</b><br>'+age(last(p.id))+' · متوفر '+y+' · غير متوفر '+(m.length-y))})));return}
  main.innerHTML=card('نظرة عامة',tiles([['كل الصيدليات',ph.length],['معتمدة',ph.filter(p=>p.status==='approved').length],['مستنية',ph.filter(p=>p.status==='pending').length],['طلبات دم للمراجعة',req.length],['مخزون قديم',ph.filter(p=>!last(p.id)||Date.now()-new Date(last(p.id))>2592e5).length]]))},
 
@@ -254,16 +259,19 @@ document.onclick=async ev=>{const b=ev.target.closest('[data-a]');if(!b)return;c
  if(a==='pass'){const p=prompt('كلمة المرور الجديدة (8 حروف على الأقل)');if(p){await q(db.auth.updateUser({password:p}));alert('تم')}return}
  if(a==='out'){await q(db.auth.signOut());tab='med';return start()}
  if(a==='delme'){if(!confirm('حسابك وكل بياناتك هيتمسحوا نهائيًا. متأكد؟'))return;
+  await q(db.rpc('erase_my_data'));
   const files=await q(db.storage.from('medical-docs').list(user.id,{limit:1000}));
   if(files.length)await q(db.storage.from('medical-docs').remove(files.map(x=>user.id+'/'+x.name)));
   await q(db.rpc('delete_me'));await db.auth.signOut({scope:'local'});alert('الحساب اتمسح');tab='home';return start()}
  if(a==='bulk'){const ids=[...main.querySelectorAll('.pick:checked')].map(c=>+c.value);if(!ids.length)return alert('اختار دوا الأول');
   await q(db.from('inventory').upsert(ids.map(m=>({pharmacy_id:+id,medicine_id:m,available:x==='true'}))));return render()}
  if(a==='price'){const t=prompt('السعر الرسمي بالجنيه');if(!(+t>0))return;const ok=confirm('اتأكدت من السعر من مصدر معتمد؟ (موافق = متحقق)');
-  await q(db.from('medicines').update({price:+t,price_verified:ok}).eq('id',v));await log('تعديل سعر دواء #'+v+' → '+t);return render()}
+  await q(db.from('medicines').update({price:+t,price_verified:ok}).eq('id',v));return render()}
  if(a==='import'){b.disabled=true;try{await importMeds()}finally{b.disabled=false}return render()}
- if(a==='head'){const[act,mail]=v.split('|');if(!confirm('متأكد؟ '+mail))return;await q(db.rpc('head_action',{target:mail,action:act}));return render()}
- if(a==='delph'){if(!confirm('حذف الصيدلية نهائيًا؟'))return;await q(db.from('pharmacies').delete().eq('id',v));await log('حذف صيدلية #'+v);return render()}
+ if(a==='head'){const[act,mail]=v.split('|');const why=(prompt('السبب (إجباري) · '+mail)||'').trim();if(!why)return;await q(db.rpc('head_action',{target:mail,action:act,why}));return render()}
+ if(a==='delph'){const why=(prompt('سبب الحذف النهائي (إجباري)')||'').trim();if(!why)return;await q(db.rpc('delete_pharmacy',{p_id:+v,why}));return render()}
+ if(a==='name'){const n=(prompt('الاسم الكامل')||'').trim();if(n){await q(db.rpc('set_admin_name',{target:v,new_name:n}));alert('اتحفظ الاسم')}return}
+ if(a==='contact'){const n=await q(db.rpc('reveal_contact',{p_id:+v}));b.outerHTML='<b>تواصل: '+e(n)+'</b>';return}
  if(a==='notif')return window.Notification&&Notification.requestPermission();
  if(a==='report'){if(!user)return alert('سجّل دخول الأول');const t=prompt('اشرح المشكلة');if(t){await q(db.from('reports').insert({body:v+' '+t}));alert('وصل')}return}
  if(a==='doc'){const w=window.open('','_blank'),d=await q(db.storage.from('medical-docs').createSignedUrl(v,60));return w.location=d.signedUrl}
@@ -271,23 +279,30 @@ document.onclick=async ev=>{const b=ev.target.closest('[data-a]');if(!b)return;c
  if(a==='delrem')await q(db.from('reminders').delete().eq('id',v));
  if(a==='close')await q(db.from('pharmacies').update({closed:x==='true'}).eq('id',id));
  if(a==='stock')await q(db.from('inventory').upsert({pharmacy_id:+id,medicine_id:+x,available:y==='true'}));
- if(a==='rq'||a==='pst'){const reason=x==='approved'?null:prompt('السبب');if(reason===''||(x!=='approved'&&reason===null))return;
-  await q(db.from(a==='rq'?'blood_requests':'pharmacies').update({status:x,reason}).eq('id',id));await log(a+' #'+id+' → '+x+' '+(reason||''))}
+ if(a==='rq'||a==='pst'){const reason=(prompt('اكتب سبب القرار (إجباري)')||'').trim();if(!reason)return alert('لازم تكتب سبب');
+  await q(db.from(a==='rq'?'blood_requests':'pharmacies').update({status:x,reason}).eq('id',id))}
  render()};
 
+function setup(){$('#svc').hidden=true;$('#hb').innerHTML=B('out','تسجيل خروج');
+ main.innerHTML='<div class="auth card"><h2>كمّل حساب الأدمن</h2><form id="su">'+F('name','الاسم الكامل')+F('phone','رقم الموبايل','tel')+F('password','كلمة مرور جديدة','password','required minlength="8"')+F('password2','تأكيد كلمة المرور','password')+'<button class="btn wide">حفظ ومتابعة</button></form></div>';
+ on('su',async v=>{if(v.password!==v.password2)return alert('كلمتين المرور مش زي بعض');
+  const{error}=await db.auth.updateUser({password:v.password});if(error&&error.code!=='same_password')return alert('خطأ: '+error.message);
+  await q(db.rpc('finish_setup',{p_name:v.name,p_phone:v.phone}));await start()})}
 function render(){
+ if(user&&needSetup)return setup();
  const only=user&&isPh&&!isAdm(),adm=user&&isAdm();
- const items=adm?[['a_over','نظرة عامة'],['a_ph','الصيدليات'],['a_req','طلبات الدم'],['a_stock','المتابعة'],['a_med','الأدوية'],['a_log','السجل'],...(role==='head'?[['a_team','الفريق']]:[])]
+ const items=adm?[['a_over','نظرة عامة'],['a_ph','الصيدليات'],['a_req','طلبات الدم'],['a_stock','المتابعة'],['a_med','الأدوية'],['a_log',role==='head'?'السجل':'البلاغات'],...(role==='head'?[['a_team','الفريق']]:[])]
   :only?[['ph','📦 المخزون'],['lib','📚 المكتبة'],['info','🏪 البيانات']]:[['med','💊 الأدوية'],['blood','🩸 قطرة'],['rem','⏰ المواعيد']];
  if(!user&&tab!=='acc')tab='home';
  if(adm&&tab!=='acc'&&!items.some(x=>x[0]===tab))tab='a_over';
  if(only&&!['ph','lib','info','acc'].includes(tab))tab='ph';
  $('#hb').innerHTML=user?'<button type="button" class="theme'+(tab==='acc'?' on':'')+'" data-a="tab" data-v="acc">حسابي</button> ':'<button type="button" class="btn sm" data-a="go" data-v="user:login">تسجيل الدخول</button> ';
  $('#svc').innerHTML=items.map(x=>'<button type="button" data-a="tab" data-v="'+x[0]+'" aria-selected="'+(tab===x[0])+'">'+x[1]+'</button>').join('');
- $('#svc').hidden=!user;
+ $('#svc').hidden=!user;$('#svc').classList.toggle('usr',!only&&!adm);
  if(tab!==last){last=tab;main.innerHTML='<p class="note">جاري التحميل...</p>';scrollTo(0,0)}return pages[tab]()}
-async function start(){user=(await db.auth.getSession()).data.session?.user||null;role='user';isPh=false;
+async function start(){user=(await db.auth.getSession()).data.session?.user||null;role='user';isPh=false;needSetup=false;
  if(user){role=(await q(db.from('profiles').select('role').eq('id',user.id)))[0]?.role||'user';
+  if(role==='admin')needSetup=await q(db.rpc('needs_setup'));
   isPh=user.user_metadata?.kind==='pharmacy'||(await q(db.from('pharmacies').select('id').eq('owner',user.id))).length>0}
  return render()}
 db.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')setTimeout(()=>{const p=prompt('كلمة المرور الجديدة');if(p)q(db.auth.updateUser({password:p}))})});
@@ -299,4 +314,3 @@ const R=document.documentElement;try{R.dataset.theme=localStorage.getItem('sanad
 $('#theme').onclick=()=>{const d=R.dataset.theme?R.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;R.dataset.theme=d?'light':'dark';try{localStorage.setItem('sanad-theme',R.dataset.theme)}catch(x){}};
 start();
 </script></body></html>
-
