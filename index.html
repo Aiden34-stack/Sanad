@@ -102,7 +102,7 @@ label{font-weight:600}input,select{min-height:46px;margin-top:4px}input[type=che
 body{padding-bottom:0}
 @media(max-width:600px){header{flex-wrap:wrap;gap:12px}.hb{width:100%;gap:8px}#hb{display:flex;flex:1;gap:8px}#hb>*{flex:1;margin:0;white-space:nowrap;font-size:.85rem}.hb>.theme{flex:none}.logo small{white-space:nowrap}}
 #svc:not(.usr) button:nth-child(2){border-bottom:1px solid var(--line)}#svc:not(.usr) button:nth-child(2)[aria-selected="true"]{border-color:var(--btn)}
-</style></head><body>
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}\n</style></head><body>
 <div class="wrap"><header><div class="logo" data-a="tab" data-v="home" role="button" tabindex="0"><i>س</i><div>سند<small>صحتك في مكان واحد</small></div></div><div class="hb"><span id="hb"></span><button class="theme" id="theme" aria-label="الوضع الليلي">🌓</button></div></header>
 <div id="toast" role="status"></div><div id="svc" class="svc"></div><main id="main"></main>
 <div class="demo"><button type="button" class="btn ghost" data-a="report" data-v="دعم:">وجدت مشكلة؟ تواصل مع فريق سند بالضغط هنا!</button>
@@ -166,7 +166,7 @@ async med(){main.innerHTML=card('ابحث عن دواء',form('sf',F('t','الا
   const me=await locate(),far=p=>km(me,p)??1e9;const pts=[];$('#res').innerHTML=list(meds.map(m=>{const inv=m.inventory.filter(i=>i.available&&i.pharmacies&&i.pharmacies.status==='approved'&&!i.pharmacies.closed).sort((a,b)=>far(a.pharmacies)-far(b.pharmacies));
    inv.forEach(i=>{const p=i.pharmacies;if(p.lat!=null&&p.lng!=null)pts.push(p)});
    return card(medName(m),e([m.ingredient,m.strength,m.form].filter(Boolean).join(' · '))+'<br>السعر: '+price(m)+
-    list(inv.map(i=>row('<b>'+e(i.pharmacies.name)+'</b> · '+e(i.pharmacies.phone)+(km(me,i.pharmacies)!=null?' · '+km(me,i.pharmacies).toFixed(1)+' كم':'')+'<br>'+age(i.confirmed_at)+(i.pharmacies.lat!=null&&i.pharmacies.lng!=null?'<br><a class="call" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+(+i.pharmacies.lat)+','+(+i.pharmacies.lng)+'">🧭 الاتجاهات</a>':''))))+B('report','إبلاغ عن معلومة غلط',m.trade_name))}))+'<div id="map"></div>';
+    list(inv.map(i=>{const p=i.pharmacies,phone=String(p.phone||'').replace(/[^+\\d]/g,'');return row('<b>'+e(p.name)+'</b> · '+e(p.phone)+(km(me,p)!=null?' · '+km(me,p).toFixed(1)+' كم':'')+'<br>'+age(i.confirmed_at)+'<div class="actions"><a class="call" href="tel:'+e(phone)+'">📞 تواصل بنا</a>'+(p.lat!=null&&p.lng!=null?'<a class="call" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+(+p.lat)+','+(+p.lng)+'">🧭 الاتجاهات</a>':'')+'</div>')}))+B('report','إبلاغ عن معلومة غلط',m.trade_name))}))+'<div id="map"></div>';
   const m=makeMap(pts.map(p=>[p.lat,p.lng]));pts.forEach(p=>L.marker([p.lat,p.lng]).addTo(m).bindPopup(e(p.name)));
   if(me)L.circleMarker(me,{radius:8,color:'#D32F2F',fillOpacity:.8}).addTo(m).bindPopup('مكانك');
   const all=pts.map(p=>[p.lat,p.lng]).concat(me?[me]:[]);if(all.length>1)m.fitBounds(all,{padding:[30,30],maxZoom:15})})},
